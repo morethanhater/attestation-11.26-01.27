@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Атестація 2026 · цикл 2</title>
+<meta name="claude:search" content="Інтерактивний звіт про тестування продавців: огляд результатів, рейтинг питань із фільтрами за темою, теорією чи практикою, новими чи Б/В послугами, та розгортання магазинів до окремих співробітників і їхніх помилок. Схоже на аналітичну панель або зведену таблицю атестації персоналу.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: робочий звіт тренера — чіткий, спокійний, цифри першими
+   IDEA: атестаційна відомість, яку можна розгорнути до питання і до людини
+   PICTURE: теплова карта результатів + рейтинг питань
+   COLOUR/TYPE: теплий папір, глибокий бірюзовий, синій для послуг, фіолетовий для тих, хто не пройшов; Manrope
+   LAYOUT: шапка з вкладками; три розділи; таблиці стають картками на телефоні */
+:root{color-scheme:light dark;--bg:light-dark(#F6F5F1,#121416);--card:light-dark(#FFFFFF,#1B1E21);--ink:light-dark(#17191E,#ECEDEE);--mute:light-dark(#5A5E67,#A3A8B0);--line:light-dark(#E4E2DC,#2C3034);--soft:light-dark(#EEECE6,#262A2E);--teal:light-dark(#0F5F57,#4FB3A6);--teal2:light-dark(#3E9E92,#2E7F75);--blue:light-dark(#2B6CB0,#6EA8E6);--blue2:light-dark(#6E9BD1,#3D6A9E);--purp:light-dark(#4F4285,#B3A6EE);--warn:light-dark(#9A3412,#F4A27A);--h90:light-dark(#0F5F57,#2E7F75);--h90i:#FFFFFF;--h85:light-dark(#A9D9D0,#24534D);--h80:light-dark(#E4F1EE,#22302E);--hlo:light-dark(#FDE3D3,#4A2A1C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+button,select,input{font:inherit;color:inherit}
+.card{background:var(--card);border-radius:18px;padding:22px 24px}
+.mute{color:var(--mute)}
+.h{border-radius:8px;padding:6px 0;text-align:center;font-weight:800;white-space:nowrap}
+.h90{background:var(--h90);color:var(--h90i)}.h85{background:var(--h85)}.h80{background:var(--h80)}.hlo{background:var(--hlo);color:var(--warn)}.hna{color:var(--mute)}
+.bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+.scroll{overflow-x:auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .wrap{padding-top:28px;padding-bottom:0;display:flex;flex-direction:column;gap:14px}
+.eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-weight:800;color:var(--teal);font-size:14px}
+.months{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.months span{border-radius:999px;padding:3px 11px;border:1px dashed var(--line);color:var(--mute)}
+.months .on{background:var(--teal);color:#fff;border-color:transparent}
+.top h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.02em}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:6px}
+.tabs a{flex:none;padding:12px 18px;font-weight:700;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent;min-height:44px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--teal)}
+</style>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">Атестація 2026 · цикл 2
+    <span class="months"><span class="on">листопад · тест 1</span>→<span>грудень</span>→<span>січень</span></span></div>
+  <h1>Як продавці знають теорію, практику та послуги</h1>
+  <div class="mute" id="lead">Звіт за результатами тестування продавців.</div>
+  <nav class="tabs" aria-label="Розділи"><a href="#overview">Огляд</a><a href="#questions">Питання</a><a href="#stores">Магазини і співробітники</a></nav>
+</div></header>
+
+<style>
+main.wrap{padding-top:28px;padding-bottom:64px}
+section[data-view]{display:none;flex-direction:column;gap:22px}section[data-view].on{display:flex}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi b{display:block;font-size:clamp(34px,4vw,46px);font-weight:800;line-height:1}
+.kpi.dark{background:var(--ink);color:var(--bg)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.metric{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.metric .row{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.metric .row b{font-size:34px;line-height:1}
+.mx{display:grid;grid-template-columns:80px repeat(2,minmax(0,1fr));gap:6px;margin-top:16px;font-size:15px;align-items:center}
+.trow{display:grid;grid-template-columns:240px minmax(0,1fr) 90px 90px;gap:16px;align-items:center;padding:8px}
+button.trow{appearance:none;background:none;border:0;border-radius:10px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0}button.trow:hover{background:var(--bg)}button.trow:hover b{color:var(--teal);text-decoration:underline}
+.heat{display:grid;grid-template-columns:200px 100px repeat(5,minmax(64px,1fr)) 90px;gap:8px;align-items:center;min-width:760px}
+.heat.hd{font-size:13px;font-weight:700;color:var(--mute);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.heat.rw{padding:4px 0}.heat .nm{font-weight:800}
+button.rowlink{appearance:none;background:none;border:0;border-radius:8px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit;margin:0}
+.heat.rw:hover .nm{color:var(--teal);text-decoration:underline}
+.miss{text-align:center;font-weight:800;color:var(--purp)}
+.brow{display:grid;grid-template-columns:230px minmax(0,1fr) 110px;gap:16px;align-items:center;padding:10px 8px;border-radius:10px;border-top:1px solid var(--line)}
+button.brow{appearance:none;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.brow:hover{background:var(--bg)}button.brow:disabled{cursor:default;opacity:.6}button.brow:disabled:hover{background:none}
+.brow .lb b{display:block;font-size:17px}.brow .lb span{font-size:13px;color:var(--mute)}
+.brow .tr{height:22px;border-radius:6px;background:var(--soft);overflow:hidden}.brow .tr i{display:block;height:100%;border-radius:6px}
+.brow .ct{text-align:right}.brow .ct b{font-size:24px;font-weight:800;line-height:1}.brow .ct span{display:block;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.brow{grid-template-columns:minmax(0,1fr) 80px}.brow .tr{grid-column:1/-1;order:3}}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.trow{grid-template-columns:minmax(0,1fr) 70px;}.trow .bar{grid-column:1/-1;order:3}.trow .tp{display:none}}
+</style>
+<style>
+.lock{max-width:440px;margin:48px auto;display:flex;flex-direction:column;gap:14px}
+.lock h2{font-size:26px}.lock input{min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;font-size:16px;width:100%}
+.lock button{min-height:48px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.lock button:disabled{opacity:.6;cursor:wait}.lock .err{color:var(--warn);font-weight:700;min-height:1.5em}
+.locked main{display:none}.locked .tabs{visibility:hidden}body:not(.locked) .lock{display:none}
+</style>
+<form class="lock card" id="lock" autocomplete="off">
+  <h2>Дані захищені паролем</h2>
+  <div class="mute">Введіть пароль, який вам передали. Дані розшифровуються лише у вашому браузері.</div>
+  <label for="pw" style="font-weight:700">Пароль</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="rem" style="width:20px;height:20px;min-height:0"> Не питати до закриття вкладки</label>
+  <button id="go" type="submit">Відкрити</button>
+  <div class="err" id="err" role="alert"></div>
+</form>
+<main class="wrap">
+<section data-view="overview">
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+    <div class="card"><h2 style="font-size:24px">Теорія і практика</h2><div class="mute" id="tpNote"></div><div id="tp"></div></div>
+    <div class="card"><h2 style="font-size:24px">Нові послуги і Б/В</h2><div class="mute" id="nbNote"></div><div id="nb"></div><div class="mx" id="mx"></div></div>
+  </div>
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px"><h2 style="font-size:24px">За темами тесту</h2><span class="mute" style="font-size:14px">Натисніть на тему, щоб відкрити її питання</span></div><div id="topics"></div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px"><h2 style="font-size:24px">Розподіл продавців за результатом</h2><span class="mute" style="font-size:14px">Частка — від усіх 176 в атестації. Натисніть на рядок, щоб побачити людей</span></div><div id="dist"></div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px"><h2 style="font-size:24px">Територіальні управляючі</h2><span class="mute" style="font-size:14px">Натисніть на ТУ, щоб відкрити його магазини</span></div><div class="scroll" id="tuTable"></div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px"><h2 style="font-size:24px">Міста</h2><span class="mute" style="font-size:14px">Натисніть на місто, щоб відкрити його магазини</span></div><div class="scroll" id="cityTable"></div><div class="mute" style="font-size:13px;margin-top:8px">Де тест пройшли 1–3 особи, відсоток залежить від однієї-двох людей.</div></div>
+</section>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+select,input[type=search]{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px}
+.sum{font-weight:700}
+details.q{background:var(--card);border-radius:14px;padding:0 18px}
+details.q>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 76px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0}
+details.q>summary::-webkit-details-marker{display:none}
+.rank{color:var(--mute);font-weight:700}
+.big{font-size:28px;font-weight:800;line-height:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--mute)}
+.qbody{border-top:1px solid var(--line);padding:14px 0 18px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+.qbody h4{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.ok{background:var(--h80);border-radius:10px;padding:10px 12px;font-weight:600}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.wr b{text-align:right;color:var(--warn)}
+.tub{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+@media(max-width:760px){details.q>summary{grid-template-columns:60px minmax(0,1fr)}.rank{display:none}.qbody{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section data-view="questions">
+  <div class="card ctrl">
+    <label>Тема<div class="seg" id="fTopic"></div></label>
+    <label>Формат<div class="seg" id="fTp"></div></label>
+    <label>Послуги<div class="seg" id="fNb"></div></label>
+    <label>ТУ<select id="fQtu"></select></label>
+    <label>Сортування<select id="fSort"><option value="asc">Спершу найскладніші</option><option value="desc">Спершу найлегші</option><option value="ord">Як у тесті</option></select></label>
+    <label style="flex:1 1 220px">Пошук у тексті питання<input type="search" id="fQs" placeholder="Наприклад, Outlet"></label>
+  </div>
+  <div class="sum" id="qSum"></div>
+  <div id="qList" style="display:flex;flex-direction:column;gap:8px"></div>
+</section>
+
+<style>
+.tuh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline;margin-top:8px}
+.tuh h2{font-size:24px}
+details.st{background:var(--card);border-radius:14px;padding:0 18px}
+details.st>summary{list-style:none;cursor:pointer;padding:12px 0}
+details.st>summary::-webkit-details-marker{display:none}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) 100px repeat(5,72px) 80px;gap:8px;align-items:center}
+.sg .nm{font-weight:700}.sgh{font-size:13px;font-weight:700;color:var(--mute);padding:0 18px}.sgh div{text-align:center}.sgh div:first-child{text-align:left}.sg .sub{font-size:13px;color:var(--mute);font-weight:600}
+.emp{border-top:1px solid var(--line)}
+details.e>summary{list-style:none;cursor:pointer;padding:8px 0}
+details.e>summary::-webkit-details-marker{display:none}
+details.e>summary .nm{font-weight:600}
+.chev::before{content:"▸";display:inline-block;margin-right:6px;color:var(--mute);transition:transform .15s}
+details[open]>summary .chev::before{transform:rotate(90deg)}
+.nt{grid-column:3/-1;color:var(--purp);font-weight:800;font-size:14px}
+.wl{padding:4px 0 14px 20px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.wl .it{background:var(--bg);border-radius:10px;padding:10px 12px}
+.wl .ga{color:var(--warn)}.wl .ca{color:var(--teal)}
+@media(max-width:760px){.sgh{display:none}.sg{grid-template-columns:repeat(5,minmax(0,1fr))}.sg>.nm,.sg>.pc{grid-column:1/-1}.sg .miss{display:none}.nt{grid-column:1/-1}.wl{padding-left:0}}
+</style>
+<section data-view="stores">
+  <div class="card ctrl">
+    <label>ТУ<select id="fTu"></select></label>
+    <label>Місто<select id="fCity"></select></label>
+    <label style="flex:1 1 220px">Пошук: ПІБ або магазин<input type="search" id="fS" placeholder="Прізвище або адреса"></label>
+    <label>Результат<select id="fBand"></select></label>
+  </div>
+  <div class="sum" id="sSum"></div>
+  <div class="mute" style="font-size:14px">Колонки: середній · теорія · практика · нові послуги · Б/В. Розгорніть магазин, а потім співробітника, щоб побачити його помилки.</div>
+  <div id="sList" style="display:flex;flex-direction:column;gap:8px"></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let Q=[],P=[];
+const st={topic:'',tp:'',nb:'',qtu:'',sort:'asc',qs:'',tu:'',city:'',s:'',band:''};
+const hc=v=>v==null?'hna':v>=90?'h90':v>=85?'h85':v>=80?'h80':'hlo';
+const cell=v=>`<div class="h ${hc(v)}">${v==null?'—':v+'%'}</div>`;
+const took=p=>p.a.some(x=>x>=0);
+const ppct=p=>{let s=0,n=0;for(let i=0;i<Q.length;i++){const v=sc(p,i);if(v!=null){s+=v;n++}}return n?100*s/n:null};
+const BANDS=[{k:'90',l:'90–100%',d:'54–60 правильних із 60',f:v=>v>=90,c:'var(--teal)'},{k:'75',l:'75–89%',d:'45–53 правильних',f:v=>v>=75&&v<90,c:'var(--teal2)'},{k:'50',l:'50–74%',d:'30–44 правильних',f:v=>v>=50&&v<75,c:'#D9480F'},{k:'0',l:'нижче 50%',d:'менше 30 правильних',f:v=>v<50,c:'#8A1C1C'},{k:'miss',l:'Не пройшли тестування',d:'немає жодної відповіді',f:null,c:'var(--purp)'}];
+const band=p=>{if(!took(p))return 'miss';const v=ppct(p);return BANDS.find(b=>b.f&&b.f(v)).k};
+const sc=(p,i)=>p.a[i]<0?null:Q[i].ans[p.a[i]][1];
+const short=n=>n.split(' ')[0];
+const sel={all:()=>true,T:i=>Q[i].tp==='T',P:i=>Q[i].tp==='P',N:i=>Q[i].nb==='N',B:i=>Q[i].nb==='B',NT:i=>Q[i].nb==='N'&&Q[i].tp==='T',NP:i=>Q[i].nb==='N'&&Q[i].tp==='P',BT:i=>Q[i].nb==='B'&&Q[i].tp==='T',BP:i=>Q[i].nb==='B'&&Q[i].tp==='P'};
+function pct(people,f){let s=0,n=0;for(const p of people){if(!took(p))continue;for(let i=0;i<Q.length;i++){if(!f(i))continue;const v=sc(p,i);if(v==null)continue;s+=v;n++}}return n?Math.round(100*s/n):null}
+function five(ps){return[pct(ps,sel.all),pct(ps,sel.T),pct(ps,sel.P),pct(ps,sel.N),pct(ps,sel.B)]}
+const uniq=a=>[...new Set(a)];
+
+function heatTable(groups,label,click){
+  const hd=`<div class="heat hd"><div>${label}</div><div>Пройшли</div><div>Середній</div><div>Теорія</div><div>Практика</div><div>Нові</div><div>Б/В</div><div style="text-align:center">Не пройшли</div></div>`;
+  return hd+groups.map(([name,ps])=>{const t=ps.filter(took).length,m=ps.length-t;
+    const inner=`<div class="nm">${esc(name)}</div><div><b>${t}</b> з ${ps.length}</div>${five(ps).map(cell).join('')}<div class="miss">${m||'—'}</div>`;
+    return click?`<button type="button" class="rowlink heat rw" data-${click}="${esc(name)}">${inner}</button>`:`<div class="heat rw">${inner}</div>`}).join('');
+}
+function overview(){
+  const all=P,t=P.filter(took),m=P.length-t.length,avg=pct(P,sel.all);
+  $('#lead').textContent=`Тест 5 (11.2026): ${Q.length} питань — смартфони, послуги до смартфонів і зарядних станцій, оплата частинами. Відсоток — частка правильних відповідей серед тих, хто пройшов тест.`;
+  $('#kpis').innerHTML=[['dark',P.length,'продавців в атестації'],['',t.length,`пройшли тест · ${Math.round(100*t.length/P.length)}%`],['',m,`не пройшли тестування · ${Math.round(100*m/P.length)}%`],['',avg+'%','середній результат']].map(([c,b,s],i)=>`<div class="card kpi ${c}"><b style="${i==1?'color:var(--teal)':i==2?'color:var(--purp)':i==3?'color:var(--teal)':''}">${b}</b><span class="${c?'':'mute'}" style="font-weight:600">${s}</span></div>`).join('');
+  const cnt=f=>Q.filter((q,i)=>f(i)).length;
+  const met=(lab,v,col)=>`<div class="metric"><div class="row"><span>${lab}</span><b style="color:${col}">${v}%</b></div><div class="bar"><i style="width:${v}%;background:${col}"></i></div></div>`;
+  $('#tpNote').textContent=`Теорія — ${cnt(sel.T)} питань, практика — ${cnt(sel.P)}`;
+  $('#tp').innerHTML=met('Теорія',pct(all,sel.T),'var(--teal)')+met('Практика',pct(all,sel.P),'var(--teal2)');
+  $('#nbNote').textContent=`Нові — ${cnt(sel.N)} питань, Б/В — ${cnt(sel.B)}`;
+  $('#nb').innerHTML=met('Нові послуги',pct(all,sel.N),'var(--blue)')+met('Послуги Б/В',pct(all,sel.B),'var(--blue2)');
+  $('#mx').innerHTML='<div></div><div class="mute" style="text-align:center;font-weight:700">теорія</div><div class="mute" style="text-align:center;font-weight:700">практика</div>'+[['Нові','NT','NP'],['Б/В','BT','BP']].map(([l,a,b])=>`<div style="font-weight:700">${l}</div>${cell(pct(all,sel[a]))}${cell(pct(all,sel[b]))}`).join('');
+  const topics=uniq(Q.map(q=>q.topic)).map(tp=>{const f=i=>Q[i].topic===tp;return{tp,v:pct(all,f),th:pct(all,i=>f(i)&&Q[i].tp==='T'),pr:pct(all,i=>f(i)&&Q[i].tp==='P'),n:cnt(f)}}).sort((a,b)=>b.v-a.v);
+  $('#topics').innerHTML=`<div class="trow mute" style="font-size:13px;font-weight:700"><div>Тема</div><div class="tp">Усього правильних</div><div class="tp" style="text-align:right">теорія</div><div style="text-align:right">практика</div></div>`+topics.map(t=>`<button type="button" class="trow" data-topic="${esc(t.tp)}"><div><b>${esc(t.tp)}</b><div class="mute" style="font-size:13px">${t.n} питань · ${t.v}%</div></div><div class="bar"><i style="width:${t.v}%;background:var(--teal)"></i></div><div class="tp" style="text-align:right;font-weight:700">${t.th}%</div><div style="text-align:right;font-weight:700">${t.pr}%</div></button>`).join('');
+  $('#topics').addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(!b)return;st.topic=b.dataset.topic;st.tp='';st.nb='';st.qs='';$('#fQs').value='';['#fTopic','#fTp','#fNb'].forEach(id=>document.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===(id==='#fTopic'?st.topic:''))));questions();location.hash='questions';scrollTo(0,0)});
+  const bc=BANDS.map(b=>P.filter(p=>band(p)===b.k).length),mx=Math.max(...bc);
+  $('#dist').innerHTML=BANDS.map((b,i)=>`<button type="button" class="brow" data-band="${b.k}"${bc[i]?'':' disabled'}><div class="lb"><b>${b.l}</b><span>${b.d}</span></div><div class="tr"><i style="width:${100*bc[i]/mx}%;background:${b.c}"></i></div><div class="ct"><b style="color:${b.c}">${bc[i]}</b><span>${Math.round(100*bc[i]/P.length)}% продавців</span></div></button>`).join('');
+  $('#dist').addEventListener('click',e=>{const b=e.target.closest('[data-band]');if(!b||b.disabled)return;st.band=b.dataset.band;st.tu='';st.city='';$('#fBand').value=st.band;$('#fTu').value='';$('#fCity').value='';stores();location.hash='stores';scrollTo(0,0)});
+  const byTu=uniq(P.map(p=>p.tu)).map(k=>[k,P.filter(p=>p.tu===k)]).sort((a,b)=>pct(b[1],sel.all)-pct(a[1],sel.all));
+  $('#tuTable').innerHTML=heatTable(byTu,'ТУ','tu');
+  const byC=uniq(P.map(p=>p.c)).map(k=>[k,P.filter(p=>p.c===k)]).sort((a,b)=>b[1].length-a[1].length);
+  $('#cityTable').innerHTML=heatTable(byC,'Місто','city');
+  $('#tuTable').addEventListener('click',e=>{const b=e.target.closest('[data-tu]');if(!b)return;st.tu=b.dataset.tu;st.city='';$('#fTu').value=st.tu;$('#fCity').value='';stores();location.hash='stores';scrollTo(0,0)});
+  $('#cityTable').addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(!b)return;st.city=b.dataset.city;st.tu='';$('#fCity').value=st.city;$('#fTu').value='';stores();location.hash='stores';scrollTo(0,0)});
+}
+
+function seg(id,key,opts){const el=$(id);el.innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${st[key]===v}">${esc(l)}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[key]=b.dataset.v;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));questions()})}
+function questions(){
+  const ps=st.qtu?P.filter(p=>p.tu===st.qtu):P;
+  let rows=Q.map((q,i)=>({q,i})).filter(({q})=>(!st.topic||q.topic===st.topic)&&(!st.tp||q.tp===st.tp)&&(!st.nb||(st.nb==='-'?!q.nb:q.nb===st.nb))&&(!st.qs||q.t.toLowerCase().includes(st.qs.toLowerCase())));
+  rows.forEach(r=>{r.v=pct(ps,i=>i===r.i)});
+  if(st.sort!=='ord')rows.sort((a,b)=>st.sort==='asc'?a.v-b.v:b.v-a.v);
+  const avg=rows.length?pct(ps,i=>rows.some(r=>r.i===i)):null;
+  $('#qSum').textContent=rows.length?`${rows.length} питань · середній результат ${avg}%${st.qtu?' · ТУ '+short(st.qtu):''}`:'Немає питань за цими фільтрами';
+  const tus=uniq(P.map(p=>p.tu));
+  $('#qList').innerHTML=rows.map((r,k)=>{const q=r.q;
+    const tags=[q.topic,q.brand,q.tp==='T'?'теорія':'практика',q.nb==='N'?'нові послуги':q.nb==='B'?'Б/В':''].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('');
+    const cnt=q.ans.map(()=>0);for(const p of ps)if(p.a[r.i]>=0)cnt[p.a[r.i]]++;
+    const tot=cnt.reduce((a,b)=>a+b,0);
+    const ok=q.ans.map((a,j)=>({a,j})).filter(x=>x.a[1]===1).sort((a,b)=>cnt[b.j]-cnt[a.j])[0];
+    const wrong=q.ans.map((a,j)=>({a,n:cnt[j]})).filter(x=>x.a[1]===0&&x.n>0).sort((a,b)=>b.n-a.n).slice(0,5);
+    return `<details class="q"><summary><div class="rank">${k+1}</div><div class="big" style="color:${r.v<80?'var(--warn)':'var(--teal)'}">${r.v}%</div><div><div style="font-weight:600">${esc(q.t)}</div><div class="tags">${tags}</div></div></summary>
+    <div class="qbody"><div><h4>Правильна відповідь</h4><div class="ok">${ok?esc(ok.a[0]):'—'}</div>
+      <h4 style="margin-top:14px">Типові помилки</h4>${wrong.length?wrong.map(w=>`<div class="wr"><span>${esc(w.a[0])}</span><b>${w.n}</b></div>`).join(''):'<div class="mute">Помилок немає</div>'}
+      <div class="mute" style="font-size:13px;margin-top:6px">Відповіли ${tot} осіб</div></div>
+    <div><h4>За ТУ</h4>${tus.map(tu=>{const v=pct(P.filter(p=>p.tu===tu),i=>i===r.i);return `<div class="tub"><span>${esc(short(tu))}</span><div class="bar"><i style="width:${v??0}%;background:${v<80?'#D9480F':'var(--teal)'}"></i></div><b>${v??'—'}%</b></div>`}).join('')}</div></div></details>`}).join('');
+}
+
+function stores(){
+  const s=st.s.toLowerCase();
+  let ps=P.filter(p=>(!st.tu||p.tu===st.tu)&&(!st.city||p.c===st.city)&&(!st.band||band(p)===st.band));
+  if(s)ps=ps.filter(p=>p.n.toLowerCase().includes(s)||p.tt.toLowerCase().includes(s));
+  const missN=ps.filter(p=>!took(p)).length;
+  $('#sSum').textContent=ps.length?`${uniq(ps.map(p=>p.tt)).length} магазинів · ${ps.length} співробітників · не пройшли тест: ${missN}`:'Нікого не знайдено';
+  const open=!!(s||st.band);
+  $('#sList').innerHTML=uniq(ps.map(p=>p.tu)).sort((a,b)=>a.localeCompare(b,'uk')).map(tu=>{const tp=ps.filter(p=>p.tu===tu),allTu=P.filter(p=>p.tu===tu);
+    const shops=uniq(tp.map(p=>p.tt)).sort((a,b)=>a.localeCompare(b,'uk'));
+    return `<div class="tuh"><h2>${esc(tu)}</h2><span class="mute">середній ${pct(allTu,sel.all)}% · ${allTu.length} осіб</span></div><div class="sg sgh"><div>Магазин</div><div>Пройшли</div><div>Середній</div><div>Теорія</div><div>Практика</div><div>Нові</div><div>Б/В</div><div>Не пройшли</div></div>`+shops.map(tt=>{
+      const shopAll=P.filter(p=>p.tt===tt&&p.tu===tu),list=tp.filter(p=>p.tt===tt).sort((a,b)=>a.n.localeCompare(b.n,'uk'));
+      const t=shopAll.filter(took).length;
+      return `<details class="st"${open?' open':''}><summary class="sg"><div class="nm"><span class="chev"></span>${esc(tt)}</div><div class="pc"><b>${t}</b> з ${shopAll.length}</div>${five(shopAll).map(cell).join('')}<div class="miss">${shopAll.length-t||''}</div></summary>
+      <div>${list.map(p=>{if(!took(p))return `<div class="emp sg" style="padding:8px 0"><div class="nm">${esc(p.n)} <span class="sub">${esc(p.st||'')}</span></div><div class="nt">не пройшов тестування</div></div>`;
+        const wr=Q.map((q,i)=>({q,i})).filter(x=>sc(p,x.i)===0);
+        return `<details class="e emp"><summary class="sg"><div class="nm"><span class="chev"></span>${esc(p.n)} <span class="sub">${esc(p.st||'')}</span></div><div class="pc sub">помилок: ${wr.length}</div>${five([p]).map(cell).join('')}<div></div></summary>
+        <div class="wl">${wr.length?wr.map(x=>{const ok=x.q.ans.find(a=>a[1]===1);return `<div class="it"><div style="font-weight:600">${esc(x.q.t)}</div><div class="ga">Відповідь: ${esc(x.q.ans[p.a[x.i]][0])}</div><div class="ca">Правильно: ${esc(ok?ok[0]:'—')}</div></div>`}).join(''):'<div class="mute">Усі відповіді правильні</div>'}</div></details>`}).join('')}</div></details>`}).join('')}).join('');
+}
+
+function route(){const v=(location.hash||'#overview').slice(1);const ok=['overview','questions','stores'].includes(v)?v:'overview';
+  document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===ok));
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+
+function start(d){Q=d.Q;P=d.P;
+  const topics=uniq(Q.map(q=>q.topic)),tus=uniq(P.map(p=>p.tu)).sort((a,b)=>a.localeCompare(b,'uk')),cities=uniq(P.map(p=>p.c)).sort((a,b)=>a.localeCompare(b,'uk'));
+  seg('#fTopic','topic',[['','Усі'],...topics.map(t=>[t,t])]);
+  seg('#fTp','tp',[['','Усі'],['T','Теорія'],['P','Практика']]);
+  seg('#fNb','nb',[['','Усі'],['N','Нові'],['B','Б/В'],['-','Не послуги']]);
+  const opts=(a,lab)=>`<option value="">${lab}</option>`+a.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  $('#fQtu').innerHTML=opts(tus,'Усі ТУ');$('#fTu').innerHTML=opts(tus,'Усі ТУ');$('#fCity').innerHTML=opts(cities,'Усі міста');
+  $('#fQtu').onchange=e=>{st.qtu=e.target.value;questions()};$('#fSort').onchange=e=>{st.sort=e.target.value;questions()};
+  $('#fQs').oninput=e=>{st.qs=e.target.value;questions()};
+  $('#fTu').onchange=e=>{st.tu=e.target.value;stores()};$('#fCity').onchange=e=>{st.city=e.target.value;stores()};
+  $('#fS').oninput=e=>{st.s=e.target.value;stores()};$('#fBand').innerHTML='<option value="">Усі результати</option>'+BANDS.map(b=>`<option value="${b.k}">${b.l}</option>`).join('');$('#fBand').onchange=e=>{st.band=e.target.value;stores()};
+  overview();questions();stores();route();
+}
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+let ENC=null;
+async function unlock(pw){
+  if(!ENC){const r=await fetch('data.enc',{cache:'no-store'});if(!r.ok)throw new Error('nofile');ENC=await r.json()}
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(ENC.salt),iterations:ENC.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(ENC.iv)},key,b64(ENC.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function tryOpen(pw,remember){
+  $('#go').disabled=true;$('#err').textContent='Перевіряю…';
+  try{const d=await unlock(pw);
+    try{if(remember)sessionStorage.setItem('att_pw',pw);else sessionStorage.removeItem('att_pw')}catch(e){}
+    document.body.classList.remove('locked');$('#err').textContent='';start(d);
+  }catch(e){
+    try{sessionStorage.removeItem('att_pw')}catch(_){}
+    $('#err').textContent=e.message==='nofile'?'Не знайдено файл з даними (data.enc).':'Невірний пароль.';
+  }finally{$('#go').disabled=false}
+}
+$('#lock').addEventListener('submit',e=>{e.preventDefault();tryOpen($('#pw').value,$('#rem').checked)});
+try{const saved=sessionStorage.getItem('att_pw');if(saved)tryOpen(saved,true)}catch(e){}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
