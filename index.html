@@ -43,12 +43,21 @@ button,select,input{font:inherit;color:inherit}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-top:6px}
 .tabs a{flex:none;padding:12px 18px;font-weight:700;text-decoration:none;color:var(--mute);border-bottom:3px solid transparent;min-height:44px}
 .tabs a[aria-current=page]{color:var(--ink);border-color:var(--teal)}
+.scope{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;font-weight:700;color:var(--mute)}
+.scope .sw{display:flex;flex-wrap:wrap;gap:4px}
+.scope button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;min-height:40px;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.scope button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.scope button span{font-weight:600;opacity:.7;margin-left:4px}
+.note{display:none;background:light-dark(#FFF4E5,#3A2A14);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:600}.note.on{display:block}
+.oa{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px;background:light-dark(#FFF4E5,#3A2A14);color:var(--warn);vertical-align:middle}
 </style>
 <header class="top"><div class="wrap">
   <div class="eyebrow">Атестація 2026 · цикл 2
     <span class="months"><span class="on">листопад · тест 1</span>→<span>грудень</span>→<span>січень</span></span></div>
   <h1>Як продавці знають теорію, практику та послуги</h1>
   <div class="mute" id="lead">Звіт за результатами тестування продавців.</div>
+  <div class="scope">Кого рахувати<div class="sw" id="scope"></div></div>
+  <div class="note" id="scopeNote"></div>
   <nav class="tabs" aria-label="Розділи"><a href="#overview">Огляд</a><a href="#questions">Питання</a><a href="#stores">Магазини і співробітники</a></nav>
 </div></header>
 
@@ -85,7 +94,7 @@ button.brow:hover{background:var(--bg)}button.brow:disabled{cursor:default;opaci
 .lock h2{font-size:26px}.lock input{min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;font-size:16px;width:100%}
 .lock button{min-height:48px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
 .lock button:disabled{opacity:.6;cursor:wait}.lock .err{color:var(--warn);font-weight:700;min-height:1.5em}
-.locked main{display:none}.locked .tabs{visibility:hidden}body:not(.locked) .lock{display:none}
+.locked main{display:none}.locked .tabs,.locked .scope{visibility:hidden}body:not(.locked) .lock{display:none}
 </style>
 <form class="lock card" id="lock" autocomplete="off">
   <h2>Дані захищені паролем</h2>
@@ -104,7 +113,7 @@ button.brow:hover{background:var(--bg)}button.brow:disabled{cursor:default;opaci
     <div class="card"><h2 style="font-size:24px">Нові послуги і Б/В</h2><div class="mute" id="nbNote"></div><div id="nb"></div><div class="mx" id="mx"></div></div>
   </div>
   <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px"><h2 style="font-size:24px">За темами тесту</h2><span class="mute" style="font-size:14px">Натисніть на тему, щоб відкрити її питання</span></div><div id="topics"></div></div>
-  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px"><h2 style="font-size:24px">Розподіл продавців за результатом</h2><span class="mute" style="font-size:14px">Частка — від усіх 176 в атестації. Натисніть на рядок, щоб побачити людей</span></div><div id="dist"></div></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px"><h2 style="font-size:24px">Розподіл продавців за результатом</h2><span class="mute" style="font-size:14px"><span id="distNote"></span>. Натисніть на рядок, щоб побачити людей</span></div><div id="dist"></div></div>
   <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px"><h2 style="font-size:24px">Територіальні управляючі</h2><span class="mute" style="font-size:14px">Натисніть на ТУ, щоб відкрити його магазини</span></div><div class="scroll" id="tuTable"></div></div>
   <div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px"><h2 style="font-size:24px">Міста</h2><span class="mute" style="font-size:14px">Натисніть на місто, щоб відкрити його магазини</span></div><div class="scroll" id="cityTable"></div><div class="mute" style="font-size:13px;margin-top:8px">Де тест пройшли 1–3 особи, відсоток залежить від однієї-двох людей.</div></div>
 </section>
@@ -182,8 +191,10 @@ details[open]>summary .chev::before{transform:rotate(90deg)}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let Q=[],P=[];
-const st={topic:'',tp:'',nb:'',qtu:'',sort:'asc',qs:'',tu:'',city:'',s:'',band:''};
+let Q=[],P=[],ALL=[],META={};
+const st={scope:'at',topic:'',tp:'',nb:'',qtu:'',sort:'asc',qs:'',tu:'',city:'',s:'',band:''};
+const SCOPES=[['at','В атестації'],['all','Усі, хто пройшов тест'],['out','Лише поза атестацією']];
+const inScope=(p,s)=>s==='at'?p.at===1:s==='out'?p.at!==1:true;
 const hc=v=>v==null?'hna':v>=90?'h90':v>=85?'h85':v>=80?'h80':'hlo';
 const cell=v=>`<div class="h ${hc(v)}">${v==null?'—':v+'%'}</div>`;
 const took=p=>p.a.some(x=>x>=0);
@@ -205,8 +216,14 @@ function heatTable(groups,label,click){
 }
 function overview(){
   const all=P,t=P.filter(took),m=P.length-t.length,avg=pct(P,sel.all);
-  $('#lead').textContent=`Тест 5 (11.2026): ${Q.length} питань — смартфони, послуги до смартфонів і зарядних станцій, оплата частинами. Відсоток — частка правильних відповідей серед тих, хто пройшов тест.`;
-  $('#kpis').innerHTML=[['dark',P.length,'продавців в атестації'],['',t.length,`пройшли тест · ${Math.round(100*t.length/P.length)}%`],['',m,`не пройшли тестування · ${Math.round(100*m/P.length)}%`],['',avg+'%','середній результат']].map(([c,b,s],i)=>`<div class="card kpi ${c}"><b style="${i==1?'color:var(--teal)':i==2?'color:var(--purp)':i==3?'color:var(--teal)':''}">${b}</b><span class="${c?'':'mute'}" style="font-weight:600">${s}</span></div>`).join('');
+  $('#lead').textContent=`${META.test||'Тест'}: ${Q.length} питань — смартфони, послуги до смартфонів і зарядних станцій, оплата частинами. Відсоток — частка правильних відповідей серед тих, хто пройшов тест.`;
+  const nAt=P.filter(p=>p.at===1).length,nOut=P.length-nAt;
+  const k=st.scope==='out'
+    ?[['dark',P.length,'пройшли тест поза атестацією'],['',avg+'%','середній результат'],['',P.filter(p=>band(p)==='90').length,'мають 90–100%'],['',(pct(ALL.filter(p=>p.at===1),sel.all)??'—')+'%','середній в атестації — для порівняння']]
+    :[['dark',P.length,st.scope==='at'?'продавців в атестації':`у вибірці: ${nAt} в атестації + ${nOut} поза`],['',t.length,`пройшли тест · ${Math.round(100*t.length/P.length)}%`],['',m,`не пройшли тестування · ${Math.round(100*m/P.length)}%`],['',avg+'%','середній результат']];
+  const kc=st.scope==='out'?['','color:var(--teal)','color:var(--teal)','color:var(--mute)']:['','color:var(--teal)','color:var(--purp)','color:var(--teal)'];
+  $('#kpis').innerHTML=k.map(([c,b,s],i)=>`<div class="card kpi ${c}"><b style="${kc[i]}">${b}</b><span class="${c?'':'mute'}" style="font-weight:600">${s}</span></div>`).join('');
+  $('#distNote').textContent=st.scope==='at'?`Частка — від усіх ${P.length} в атестації`:st.scope==='out'?`Частка — від ${P.length} осіб поза атестацією`:`Частка — від усіх ${P.length} у вибірці`;
   const cnt=f=>Q.filter((q,i)=>f(i)).length;
   const met=(lab,v,col)=>`<div class="metric"><div class="row"><span>${lab}</span><b style="color:${col}">${v}%</b></div><div class="bar"><i style="width:${v}%;background:${col}"></i></div></div>`;
   $('#tpNote').textContent=`Теорія — ${cnt(sel.T)} питань, практика — ${cnt(sel.P)}`;
@@ -216,16 +233,16 @@ function overview(){
   $('#mx').innerHTML='<div></div><div class="mute" style="text-align:center;font-weight:700">теорія</div><div class="mute" style="text-align:center;font-weight:700">практика</div>'+[['Нові','NT','NP'],['Б/В','BT','BP']].map(([l,a,b])=>`<div style="font-weight:700">${l}</div>${cell(pct(all,sel[a]))}${cell(pct(all,sel[b]))}`).join('');
   const topics=uniq(Q.map(q=>q.topic)).map(tp=>{const f=i=>Q[i].topic===tp;return{tp,v:pct(all,f),th:pct(all,i=>f(i)&&Q[i].tp==='T'),pr:pct(all,i=>f(i)&&Q[i].tp==='P'),n:cnt(f)}}).sort((a,b)=>b.v-a.v);
   $('#topics').innerHTML=`<div class="trow mute" style="font-size:13px;font-weight:700"><div>Тема</div><div class="tp">Усього правильних</div><div class="tp" style="text-align:right">теорія</div><div style="text-align:right">практика</div></div>`+topics.map(t=>`<button type="button" class="trow" data-topic="${esc(t.tp)}"><div><b>${esc(t.tp)}</b><div class="mute" style="font-size:13px">${t.n} питань · ${t.v}%</div></div><div class="bar"><i style="width:${t.v}%;background:var(--teal)"></i></div><div class="tp" style="text-align:right;font-weight:700">${t.th}%</div><div style="text-align:right;font-weight:700">${t.pr}%</div></button>`).join('');
-  $('#topics').addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(!b)return;st.topic=b.dataset.topic;st.tp='';st.nb='';st.qs='';$('#fQs').value='';['#fTopic','#fTp','#fNb'].forEach(id=>document.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===(id==='#fTopic'?st.topic:''))));questions();location.hash='questions';scrollTo(0,0)});
+  $('#topics').onclick=(e=>{const b=e.target.closest('[data-topic]');if(!b)return;st.topic=b.dataset.topic;st.tp='';st.nb='';st.qs='';$('#fQs').value='';['#fTopic','#fTp','#fNb'].forEach(id=>document.querySelectorAll(id+' button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===(id==='#fTopic'?st.topic:''))));questions();location.hash='questions';scrollTo(0,0)});
   const bc=BANDS.map(b=>P.filter(p=>band(p)===b.k).length),mx=Math.max(...bc);
   $('#dist').innerHTML=BANDS.map((b,i)=>`<button type="button" class="brow" data-band="${b.k}"${bc[i]?'':' disabled'}><div class="lb"><b>${b.l}</b><span>${b.d}</span></div><div class="tr"><i style="width:${100*bc[i]/mx}%;background:${b.c}"></i></div><div class="ct"><b style="color:${b.c}">${bc[i]}</b><span>${Math.round(100*bc[i]/P.length)}% продавців</span></div></button>`).join('');
-  $('#dist').addEventListener('click',e=>{const b=e.target.closest('[data-band]');if(!b||b.disabled)return;st.band=b.dataset.band;st.tu='';st.city='';$('#fBand').value=st.band;$('#fTu').value='';$('#fCity').value='';stores();location.hash='stores';scrollTo(0,0)});
+  $('#dist').onclick=(e=>{const b=e.target.closest('[data-band]');if(!b||b.disabled)return;st.band=b.dataset.band;st.tu='';st.city='';$('#fBand').value=st.band;$('#fTu').value='';$('#fCity').value='';stores();location.hash='stores';scrollTo(0,0)});
   const byTu=uniq(P.map(p=>p.tu)).map(k=>[k,P.filter(p=>p.tu===k)]).sort((a,b)=>pct(b[1],sel.all)-pct(a[1],sel.all));
   $('#tuTable').innerHTML=heatTable(byTu,'ТУ','tu');
   const byC=uniq(P.map(p=>p.c)).map(k=>[k,P.filter(p=>p.c===k)]).sort((a,b)=>b[1].length-a[1].length);
   $('#cityTable').innerHTML=heatTable(byC,'Місто','city');
-  $('#tuTable').addEventListener('click',e=>{const b=e.target.closest('[data-tu]');if(!b)return;st.tu=b.dataset.tu;st.city='';$('#fTu').value=st.tu;$('#fCity').value='';stores();location.hash='stores';scrollTo(0,0)});
-  $('#cityTable').addEventListener('click',e=>{const b=e.target.closest('[data-city]');if(!b)return;st.city=b.dataset.city;st.tu='';$('#fCity').value=st.city;$('#fTu').value='';stores();location.hash='stores';scrollTo(0,0)});
+  $('#tuTable').onclick=(e=>{const b=e.target.closest('[data-tu]');if(!b)return;st.tu=b.dataset.tu;st.city='';$('#fTu').value=st.tu;$('#fCity').value='';stores();location.hash='stores';scrollTo(0,0)});
+  $('#cityTable').onclick=(e=>{const b=e.target.closest('[data-city]');if(!b)return;st.city=b.dataset.city;st.tu='';$('#fCity').value=st.city;$('#fTu').value='';stores();location.hash='stores';scrollTo(0,0)});
 }
 
 function seg(id,key,opts){const el=$(id);el.innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${st[key]===v}">${esc(l)}</button>`).join('');
@@ -251,6 +268,7 @@ function questions(){
     <div><h4>За ТУ</h4>${tus.map(tu=>{const v=pct(P.filter(p=>p.tu===tu),i=>i===r.i);return `<div class="tub"><span>${esc(short(tu))}</span><div class="bar"><i style="width:${v??0}%;background:${v<80?'#D9480F':'var(--teal)'}"></i></div><b>${v??'—'}%</b></div>`}).join('')}</div></div></details>`}).join('');
 }
 
+const oa=p=>p.at===1||st.scope==='out'?'':'<span class="oa">поза атестацією</span>';
 function stores(){
   const s=st.s.toLowerCase();
   let ps=P.filter(p=>(!st.tu||p.tu===st.tu)&&(!st.city||p.c===st.city)&&(!st.band||band(p)===st.band));
@@ -264,9 +282,9 @@ function stores(){
       const shopAll=P.filter(p=>p.tt===tt&&p.tu===tu),list=tp.filter(p=>p.tt===tt).sort((a,b)=>a.n.localeCompare(b.n,'uk'));
       const t=shopAll.filter(took).length;
       return `<details class="st"${open?' open':''}><summary class="sg"><div class="nm"><span class="chev"></span>${esc(tt)}</div><div class="pc"><b>${t}</b> з ${shopAll.length}</div>${five(shopAll).map(cell).join('')}<div class="miss">${shopAll.length-t||''}</div></summary>
-      <div>${list.map(p=>{if(!took(p))return `<div class="emp sg" style="padding:8px 0"><div class="nm">${esc(p.n)} <span class="sub">${esc(p.st||'')}</span></div><div class="nt">не пройшов тестування</div></div>`;
+      <div>${list.map(p=>{if(!took(p))return `<div class="emp sg" style="padding:8px 0"><div class="nm">${esc(p.n)}${oa(p)} <span class="sub">${esc(p.st||'')}</span></div><div class="nt">не пройшов тестування</div></div>`;
         const wr=Q.map((q,i)=>({q,i})).filter(x=>sc(p,x.i)===0);
-        return `<details class="e emp"><summary class="sg"><div class="nm"><span class="chev"></span>${esc(p.n)} <span class="sub">${esc(p.st||'')}</span></div><div class="pc sub">помилок: ${wr.length}</div>${five([p]).map(cell).join('')}<div></div></summary>
+        return `<details class="e emp"><summary class="sg"><div class="nm"><span class="chev"></span>${esc(p.n)}${oa(p)} <span class="sub">${esc(p.st||'')}</span></div><div class="pc sub">помилок: ${wr.length}</div>${five([p]).map(cell).join('')}<div></div></summary>
         <div class="wl">${wr.length?wr.map(x=>{const ok=x.q.ans.find(a=>a[1]===1);return `<div class="it"><div style="font-weight:600">${esc(x.q.t)}</div><div class="ga">Відповідь: ${esc(x.q.ans[p.a[x.i]][0])}</div><div class="ca">Правильно: ${esc(ok?ok[0]:'—')}</div></div>`}).join(''):'<div class="mute">Усі відповіді правильні</div>'}</div></details>`}).join('')}</div></details>`}).join('')}).join('');
 }
 
@@ -274,8 +292,16 @@ function route(){const v=(location.hash||'#overview').slice(1);const ok=['overvi
   document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===ok));
   document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 
-function start(d){Q=d.Q;P=d.P;
-  const topics=uniq(Q.map(q=>q.topic)),tus=uniq(P.map(p=>p.tu)).sort((a,b)=>a.localeCompare(b,'uk')),cities=uniq(P.map(p=>p.c)).sort((a,b)=>a.localeCompare(b,'uk'));
+function scopeBar(){
+  $('#scope').innerHTML=SCOPES.map(([v,l])=>{const ps=ALL.filter(p=>inScope(p,v));const n=v==='at'?ps.length:ps.filter(took).length;return `<button type="button" data-v="${v}" aria-pressed="${st.scope===v}">${l}<span>${n}</span></button>`}).join('');
+  const out=ALL.filter(p=>p.at!==1).length;
+  const nt=$('#scopeNote');nt.classList.toggle('on',st.scope!=='at');
+  nt.textContent=st.scope==='all'?`До ${ALL.filter(p=>p.at===1).length} продавців в атестації додано ${out}, хто пройшов тест, але не потрапляє під атестацію (менше 90 днів стажу на дату першого тесту циклу). Це не офіційний результат атестації.`:st.scope==='out'?`Показано лише ${out} продавців, які пройшли тест, але не потрапляють під атестацію (менше 90 днів стажу на дату першого тесту циклу).`:'';
+}
+function applyScope(){P=ALL.filter(p=>inScope(p,st.scope));scopeBar();overview();questions();stores()}
+function start(d){Q=d.Q;ALL=d.P;META=d.meta||{};P=ALL.filter(p=>inScope(p,st.scope));
+  $('#scope').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b||b.dataset.v===st.scope)return;st.scope=b.dataset.v;applyScope()};
+  const topics=uniq(Q.map(q=>q.topic)),tus=uniq(ALL.map(p=>p.tu)).sort((a,b)=>a.localeCompare(b,'uk')),cities=uniq(ALL.map(p=>p.c)).sort((a,b)=>a.localeCompare(b,'uk'));
   seg('#fTopic','topic',[['','Усі'],...topics.map(t=>[t,t])]);
   seg('#fTp','tp',[['','Усі'],['T','Теорія'],['P','Практика']]);
   seg('#fNb','nb',[['','Усі'],['N','Нові'],['B','Б/В'],['-','Не послуги']]);
@@ -285,7 +311,7 @@ function start(d){Q=d.Q;P=d.P;
   $('#fQs').oninput=e=>{st.qs=e.target.value;questions()};
   $('#fTu').onchange=e=>{st.tu=e.target.value;stores()};$('#fCity').onchange=e=>{st.city=e.target.value;stores()};
   $('#fS').oninput=e=>{st.s=e.target.value;stores()};$('#fBand').innerHTML='<option value="">Усі результати</option>'+BANDS.map(b=>`<option value="${b.k}">${b.l}</option>`).join('');$('#fBand').onchange=e=>{st.band=e.target.value;stores()};
-  overview();questions();stores();route();
+  applyScope();route();
 }
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 let ENC=null;
